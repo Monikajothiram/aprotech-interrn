@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Notifications</h1>
+                    <p class="sv-page-subtitle">Stay informed about sharing events, storage alerts, and account security changes.</p>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="markAllReadBtn">Mark All as Read</button>
+            </div>
+            <div class="sv-card">
+                <div id="notifList" class="list-group list-group-flush">
+                    <div class="text-center py-5 text-muted">Loading notifications...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/notifications.js}"></script>
+</body>
+</html>

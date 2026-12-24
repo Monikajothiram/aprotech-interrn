@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body data-share-mode="by-me">
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Shared By Me</h1>
+                    <p class="sv-page-subtitle">Manage permissions, expiration dates, and revoke access at any time.</p>
+                </div>
+                <a th:href="@{/documents}" class="btn btn-primary btn-sm">Share from My Documents</a>
+            </div>
+            <div class="sv-card">
+                <div class="table-responsive">
+                    <table class="table sv-table table-hover">
+                        <thead>
+                        <tr><th>Document</th><th>Shared With</th><th>Permission</th><th>Status / Expires</th><th class="text-end">Actions</th></tr>
+                        </thead>
+                        <tbody id="sharesTableBody">
+                        <tr><td colspan="5" class="text-center py-5 text-muted">Loading shares...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/sharing.js}"></script>
+</body>
+</html>

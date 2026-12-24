@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Create Account – SmartVault</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}"/>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/smartvault.css}"/>
+</head>
+<body>
+<div class="sv-auth-wrapper">
+    <div class="sv-auth-brand-panel">
+        <a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+            <img th:src="@{/images/logo.svg}" alt="SmartVault" width="38" height="38"/>
+            <div>
+                <div class="fw-bold fs-5">SmartVault</div>
+                <div class="small" style="color:#94A3B8">Secure Document Vault</div>
+            </div>
+        </a>
+        <div>
+            <h2 class="fw-bold mb-3" style="letter-spacing:-0.02em">Start managing sensitive files securely.</h2>
+            <p style="color:#CBD5E1;max-width:440px">
+                Every standard account receives 500 MB of encrypted storage, version history, granular sharing,
+                recycle bin recovery, and downloadable PDFBox activity reports.
+            </p>
+        </div>
+        <div class="small" style="color:#64748B">Public registration creates standard USER accounts only.</div>
+    </div>
+
+    <div class="sv-auth-form-panel">
+        <div class="sv-auth-card">
+            <div class="mb-4">
+                <h3 class="fw-bold mb-1">Create your account</h3>
+                <p class="text-muted small mb-0">Register for a personal SmartVault workspace.</p>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="fullName" class="form-label fw-medium small">Full name</label>
+                    <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                           placeholder="Jane Doe" required autocomplete="name"/>
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-medium small">Email address</label>
+                    <input type="email" id="email" th:field="*{email}" class="form-control"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                           placeholder="jane@example.com" required autocomplete="email"/>
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label fw-medium small">Password</label>
+                    <input type="password" id="password" th:field="*{password}" class="form-control"
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                           placeholder="Min 8 chars, upper/lower/digit/symbol" required autocomplete="new-password"/>
+                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="confirmPassword" class="form-label fw-medium small">Confirm password</label>
+                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
+                           th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                           placeholder="Re-enter your password" required autocomplete="new-password"/>
+                    <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Create Account</button>
+            </form>
+
+            <div class="text-center mt-4 small text-muted">
+                Already have an account?
+                <a th:href="@{/login}" class="text-decoration-none fw-medium">Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/vendor/lucide/lucide.min.js}"></script>
+<script th:src="@{/js/core.js}"></script>
+</body>
+</html>

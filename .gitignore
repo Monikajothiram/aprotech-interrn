@@ -1,0 +1,32 @@
+# Build & IDE
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.jks
+
+# Local encrypted storage & temp data
+storage/
+smartvault-storage/
+data/
+logs/
+tmp/
+*.enc

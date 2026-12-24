@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${title} + ' – SmartVault'">SmartVault</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}"/>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/smartvault.css}"/>
+</head>
+
+<body>
+<div th:fragment="sidebar(activeNav)" id="svSidebar" class="sv-sidebar" role="navigation" aria-label="Main navigation">
+    <a class="sv-sidebar-brand" th:href="@{/dashboard}">
+        <img th:src="@{/images/logo.svg}" alt="SmartVault Logo"/>
+        <div>
+            <div class="sv-brand-title">SmartVault</div>
+            <div class="sv-brand-sub">Encrypted Vault</div>
+        </div>
+    </a>
+
+    <div class="sv-sidebar-nav">
+        <div class="sv-nav-section">Workspace</div>
+        <a th:href="@{/dashboard}" class="sv-nav-link" th:classappend="${activeNav == 'dashboard'} ? 'active'">
+            <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+        <a th:href="@{/documents}" class="sv-nav-link" th:classappend="${activeNav == 'documents'} ? 'active'">
+            <i data-lucide="file-text"></i><span>My Documents</span>
+        </a>
+        <a th:href="@{/folders}" class="sv-nav-link" th:classappend="${activeNav == 'folders'} ? 'active'">
+            <i data-lucide="folder"></i><span>My Folders</span>
+        </a>
+        <a th:href="@{/shared-with-me}" class="sv-nav-link" th:classappend="${activeNav == 'shared-with-me'} ? 'active'">
+            <i data-lucide="users"></i><span>Shared With Me</span>
+        </a>
+        <a th:href="@{/shared-by-me}" class="sv-nav-link" th:classappend="${activeNav == 'shared-by-me'} ? 'active'">
+            <i data-lucide="share-2"></i><span>Shared By Me</span>
+        </a>
+
+        <div class="sv-nav-section">Quick Access</div>
+        <a th:href="@{/recent}" class="sv-nav-link" th:classappend="${activeNav == 'recent'} ? 'active'">
+            <i data-lucide="clock"></i><span>Recent Files</span>
+        </a>
+        <a th:href="@{/favorites}" class="sv-nav-link" th:classappend="${activeNav == 'favorites'} ? 'active'">
+            <i data-lucide="star"></i><span>Favorites</span>
+        </a>
+        <a th:href="@{/recycle-bin}" class="sv-nav-link" th:classappend="${activeNav == 'recycle-bin'} ? 'active'">
+            <i data-lucide="trash-2"></i><span>Recycle Bin</span>
+        </a>
+
+        <div class="sv-nav-section">Security &amp; Insights</div>
+        <a th:href="@{/activity}" class="sv-nav-link" th:classappend="${activeNav == 'activity'} ? 'active'">
+            <i data-lucide="shield-check"></i><span>Activity Logs</span>
+        </a>
+        <a th:href="@{/notifications}" class="sv-nav-link" th:classappend="${activeNav == 'notifications'} ? 'active'">
+            <i data-lucide="bell"></i><span>Notifications</span>
+        </a>
+        <a th:href="@{/reports}" class="sv-nav-link" th:classappend="${activeNav == 'reports'} ? 'active'">
+            <i data-lucide="bar-chart-3"></i><span>Reports</span>
+        </a>
+        <a th:href="@{/settings}" class="sv-nav-link" th:classappend="${activeNav == 'settings'} ? 'active'">
+            <i data-lucide="settings"></i><span>Settings</span>
+        </a>
+
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="sv-nav-section">Administration</div>
+            <a th:href="@{/admin}" class="sv-nav-link" th:classappend="${activeNav == 'admin-dashboard'} ? 'active'">
+                <i data-lucide="gauge"></i><span>Admin Dashboard</span>
+            </a>
+            <a th:href="@{/admin/users}" class="sv-nav-link" th:classappend="${activeNav == 'admin-users'} ? 'active'">
+                <i data-lucide="user-cog"></i><span>Users &amp; Quotas</span>
+            </a>
+            <a th:href="@{/admin/documents}" class="sv-nav-link" th:classappend="${activeNav == 'admin-documents'} ? 'active'">
+                <i data-lucide="database"></i><span>Document Metadata</span>
+            </a>
+            <a th:href="@{/admin/audit-logs}" class="sv-nav-link" th:classappend="${activeNav == 'admin-audit'} ? 'active'">
+                <i data-lucide="scroll-text"></i><span>System Audit Logs</span>
+            </a>
+            <a th:href="@{/admin/reports}" class="sv-nav-link" th:classappend="${activeNav == 'admin-reports'} ? 'active'">
+                <i data-lucide="file-bar-chart"></i><span>Admin Reports</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="sv-sidebar-footer">
+        <div class="sv-sidebar-quota" th:if="${currentUser != null}">
+            <div class="d-flex justify-content-between small mb-1">
+                <span style="color:#CBD5E1;font-size:11.5px">Storage Used</span>
+                <span style="color:#94A3B8;font-size:11px" th:text="${currentUser.usagePercentage + '%'}">0%</span>
+            </div>
+            <div class="progress" style="height:5px;background:rgba(255,255,255,0.1)">
+                <div class="progress-bar" role="progressbar"
+                     th:classappend="${currentUser.usagePercentage >= 90} ? 'bg-danger' : (${currentUser.usagePercentage >= 75} ? 'bg-warning' : 'bg-primary')"
+                     th:style="'width:' + ${currentUser.usagePercentage} + '%'"></div>
+            </div>
+            <div class="mt-1" style="font-size:11px;color:#94A3B8"
+                 th:text="${currentUser.formattedUsed} + ' of ' + ${currentUser.formattedQuota}">0 B of 500 MB</div>
+        </div>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="sv-nav-link" style="color:#FCA5A5">
+                <i data-lucide="log-out"></i><span>Logout</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div th:fragment="backdrop" id="svSidebarBackdrop" class="sv-sidebar-backdrop"></div>
+
+<header th:fragment="topbar" class="sv-topbar">
+    <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width:0">
+        <button type="button" id="svSidebarToggle" class="sv-icon-btn d-lg-none" aria-label="Toggle navigation">
+            <i data-lucide="menu" style="width:18px;height:18px"></i>
+        </button>
+        <form id="svGlobalSearchForm" class="sv-search-form d-none d-sm-block" role="search">
+            <i data-lucide="search" class="sv-search-icon"></i>
+            <input id="svGlobalSearchInput" type="search" class="form-control sv-search-input"
+                   placeholder="Search documents by name or title..." aria-label="Search documents"/>
+        </form>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <div class="dropdown">
+            <button id="svNotifBtn" type="button" class="sv-icon-btn" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="Notifications">
+                <i data-lucide="bell" style="width:17px;height:17px"></i>
+                <span id="svNotifBadge" class="sv-badge-dot"
+                      th:classappend="${unreadCount == null || unreadCount == 0} ? 'd-none'"
+                      th:text="${unreadCount != null ? (unreadCount > 99 ? '99+' : unreadCount) : 0}">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" style="width:320px">
+                <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold small">Notifications</span>
+                    <a th:href="@{/notifications}" class="small text-decoration-none">View all</a>
+                </div>
+                <div id="svNotifDropdownList">
+                    <div class="p-3 text-center text-muted small">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <button id="svThemeToggle" type="button" class="sv-icon-btn" aria-label="Toggle theme">
+            <i data-lucide="moon" style="width:17px;height:17px"></i>
+        </button>
+
+        <div class="dropdown" th:if="${currentUser != null}">
+            <button class="btn d-flex align-items-center gap-2 border-0 p-1 ps-2 rounded-pill"
+                    style="background:var(--sv-surface-alt)"
+                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="sv-avatar"
+                      th:text="${#strings.substring(currentUser.fullName, 0, 1).toUpperCase()}">U</span>
+                <span class="d-none d-md-inline text-start me-1" style="line-height:1.15">
+                    <span class="d-block fw-semibold" style="font-size:12.5px;color:var(--sv-text)"
+                          th:text="${currentUser.fullName}">User</span>
+                    <span class="d-block" style="font-size:10.5px;color:var(--sv-text-muted)"
+                          th:text="${isAdmin != null && isAdmin ? 'Administrator' : 'Standard User'}">User</span>
+                </span>
+                <i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--sv-text-muted)"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li class="px-3 py-2 border-bottom">
+                    <div class="fw-semibold small" th:text="${currentUser.fullName}">User</div>
+                    <div class="text-muted" style="font-size:11.5px" th:text="${currentUser.email}">user@example.com</div>
+                </li>
+                <li><a class="dropdown-item d-flex align-items-center gap-2 py-2" th:href="@{/settings}">
+                    <i data-lucide="user" style="width:15px;height:15px"></i>Profile &amp; Settings
+                </a></li>
+                <li><a class="dropdown-item d-flex align-items-center gap-2 py-2" th:href="@{/activity}">
+                    <i data-lucide="shield-check" style="width:15px;height:15px"></i>Activity Logs
+                </a></li>
+                <li><hr class="dropdown-divider my-1"/></li>
+                <li>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2 py-2">
+                            <i data-lucide="log-out" style="width:15px;height:15px"></i>Sign Out
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="commonModals">
+    <!-- Confirm Modal -->
+    <div class="modal fade" id="svConfirmModal" tabindex="-1" aria-labelledby="svConfirmTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-semibold" id="svConfirmTitle">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="svConfirmMessage">Are you sure?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="svConfirmOkBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safe Preview Modal -->
+    <div class="modal fade" id="svPreviewModal" tabindex="-1" aria-labelledby="svPreviewTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <i data-lucide="eye" style="width:18px;height:18px;color:var(--sv-primary)"></i>
+                        <h5 class="modal-title fw-semibold text-truncate mb-0" id="svPreviewTitle">Document Preview</h5>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <a id="svPreviewDownloadBtn" class="btn btn-sm btn-primary d-flex align-items-center gap-1" href="#">
+                            <i data-lucide="download" style="width:14px;height:14px"></i>Download
+                        </a>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div id="svPreviewViewOnlyNote" class="alert alert-warning rounded-0 mb-0 py-2 small d-none">
+                    <i data-lucide="shield-alert" style="width:14px;height:14px" class="me-1"></i>
+                    <strong>View-only access:</strong> Downloading is disabled by the application. Please note that view-only mode cannot guarantee prevention of screenshots or screen copying.
+                </div>
+                <div class="modal-body p-3" id="svPreviewBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="svToastContainer" class="sv-toast-container"></div>
+</div>
+
+<div th:fragment="scripts">
+    <script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/vendor/lucide/lucide.min.js}"></script>
+    <script th:src="@{/js/core.js}"></script>
+</div>
+</body>
+</html>

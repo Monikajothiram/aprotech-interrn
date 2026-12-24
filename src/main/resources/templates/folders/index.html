@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">My Folders</h1>
+                    <p class="sv-page-subtitle">Organize documents into nested folders with circular hierarchy protection.</p>
+                </div>
+                <button type="button" class="btn btn-primary d-flex align-items-center gap-2"
+                        data-bs-toggle="modal" data-bs-target="#folderCreateModal">
+                    <i data-lucide="folder-plus" style="width:16px;height:16px"></i>Create Folder
+                </button>
+            </div>
+            <div class="sv-card">
+                <div class="table-responsive">
+                    <table class="table sv-table table-hover">
+                        <thead>
+                        <tr><th>Folder Name</th><th>Parent Folder</th><th>Created</th><th class="text-end">Actions</th></tr>
+                        </thead>
+                        <tbody id="foldersTableBody">
+                        <tr><td colspan="4" class="text-center py-5 text-muted">Loading folders...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal fade" id="folderCreateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-semibold">Create Folder</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form id="folderCreateForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Folder Name</label>
+                        <input type="text" id="fcName" class="form-control" maxlength="150" required/>
+                    </div>
+                    <div>
+                        <label class="form-label small fw-medium">Parent Folder (optional)</label>
+                        <select id="fcParent" class="form-select"></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="folderRenameModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-semibold">Rename Folder</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form id="folderRenameForm">
+                <div class="modal-body">
+                    <input type="hidden" id="frUuid"/>
+                    <label class="form-label small fw-medium">New Name</label>
+                    <input type="text" id="frName" class="form-control" maxlength="150" required/>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/folders.js}"></script>
+</body>
+</html>

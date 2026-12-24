@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Administrator Reports</h1>
+                    <p class="sv-page-subtitle">Download system-wide PDF reports generated dynamically with Apache PDFBox.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-3">
+                    <div class="sv-card p-4 h-100 d-flex flex-column">
+                        <div class="sv-stat-icon primary mb-3"><i data-lucide="users"></i></div>
+                        <h6 class="fw-semibold">User Statistics</h6>
+                        <p class="text-muted small flex-grow-1">Registered users, account statuses, quotas, and consumption summary.</p>
+                        <a th:href="@{/api/reports/admin/users}" class="btn btn-primary btn-sm">Download PDF</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="sv-card p-4 h-100 d-flex flex-column">
+                        <div class="sv-stat-icon success mb-3"><i data-lucide="hard-drive"></i></div>
+                        <h6 class="fw-semibold">Storage Utilization</h6>
+                        <p class="text-muted small flex-grow-1">System-wide storage allocation and top storage consumers.</p>
+                        <a th:href="@{/api/reports/admin/storage}" class="btn btn-primary btn-sm">Download PDF</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="sv-card p-4 h-100 d-flex flex-column">
+                        <div class="sv-stat-icon danger mb-3"><i data-lucide="shield-alert"></i></div>
+                        <h6 class="fw-semibold">Security Activity</h6>
+                        <p class="text-muted small flex-grow-1">Failed logins, lockouts, unauthorized attempts, and integrity alerts.</p>
+                        <a th:href="@{/api/reports/admin/security}" class="btn btn-primary btn-sm">Download PDF</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="sv-card p-4 h-100 d-flex flex-column">
+                        <div class="sv-stat-icon info mb-3"><i data-lucide="scroll-text"></i></div>
+                        <h6 class="fw-semibold">System Audit Summary</h6>
+                        <p class="text-muted small flex-grow-1">Latest 80 append-only audit events across the entire platform.</p>
+                        <a th:href="@{/api/reports/admin/audit}" class="btn btn-primary btn-sm">Download PDF</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

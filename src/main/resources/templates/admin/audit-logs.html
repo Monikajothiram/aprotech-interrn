@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">System Audit Logs</h1>
+                    <p class="sv-page-subtitle">Append-only system security and operational event records (non-editable via application).</p>
+                </div>
+                <a th:href="@{/api/reports/admin/audit}" class="btn btn-outline-primary btn-sm">Export Audit PDF</a>
+            </div>
+            <div class="sv-card p-3 mb-3">
+                <div class="row g-2">
+                    <div class="col-md-4"><input type="search" id="admAuditQuery" class="form-control form-control-sm" placeholder="Search email, resource, or description..."/></div>
+                    <div class="col-md-3">
+                        <select id="admAuditResult" class="form-select form-select-sm">
+                            <option value="">All Results</option>
+                            <option value="SUCCESS">Success</option>
+                            <option value="FAILURE">Failure</option>
+                            <option value="DENIED">Denied</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2"><input type="date" id="admAuditFrom" class="form-control form-control-sm"/></div>
+                    <div class="col-md-2"><input type="date" id="admAuditTo" class="form-control form-control-sm"/></div>
+                </div>
+            </div>
+            <div class="sv-card">
+                <div class="table-responsive">
+                    <table class="table sv-table">
+                        <thead><tr><th>Timestamp</th><th>Account</th><th>Action</th><th>Result</th><th>Description</th><th>IP</th></tr></thead>
+                        <tbody id="admAuditBody"><tr><td colspan="6" class="text-center py-5 text-muted">Loading logs...</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top small">
+                    <span id="admAuditInfo" class="text-muted"></span>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary" id="admAuditPrev">Previous</button>
+                        <button class="btn btn-outline-secondary" id="admAuditNext">Next</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/admin-audit.js}"></script>
+</body>
+</html>

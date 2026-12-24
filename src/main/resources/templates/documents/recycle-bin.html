@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Recycle Bin</h1>
+                    <p class="sv-page-subtitle">Deleted items remain counted toward your storage quota until permanently removed.</p>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm d-flex align-items-center gap-2" id="emptyBinBtn">
+                    <i data-lucide="trash-2" style="width:15px;height:15px"></i>Empty Recycle Bin
+                </button>
+            </div>
+            <div class="alert alert-secondary py-2 small mb-3">
+                <strong>Retention Notice:</strong> Permanent deletion removes encrypted files and version metadata from SmartVault storage.
+                Audit logs are preserved. Application-level deletion does not guarantee physical disk sanitization or removal from external backups.
+            </div>
+            <div class="sv-card mb-3">
+                <div class="sv-card-header"><h2 class="sv-card-title">Deleted Documents</h2></div>
+                <div class="table-responsive">
+                    <table class="table sv-table">
+                        <thead><tr><th>Document</th><th>Size (incl. versions)</th><th>Deleted Date</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody id="binDocsBody"><tr><td colspan="4" class="text-center py-4 text-muted">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="sv-card">
+                <div class="sv-card-header"><h2 class="sv-card-title">Deleted Folders</h2></div>
+                <div class="table-responsive">
+                    <table class="table sv-table">
+                        <thead><tr><th>Folder</th><th>Deleted Date</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody id="binFoldersBody"><tr><td colspan="3" class="text-center py-4 text-muted">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/recycle-bin.js}"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Document Metadata</h1>
+                    <p class="sv-page-subtitle">Privacy boundary: administrators can inspect metadata only, never private file contents or encryption keys.</p>
+                </div>
+            </div>
+            <div class="sv-card p-3 mb-3">
+                <input type="search" id="admDocSearch" class="form-control form-control-sm" style="max-width:420px" placeholder="Search by title, filename, or owner email..."/>
+            </div>
+            <div class="sv-card">
+                <div class="table-responsive">
+                    <table class="table sv-table">
+                        <thead><tr><th>Title / Filename</th><th>Owner</th><th>Category</th><th>Ver</th><th>Total Size</th><th>Status</th><th>Created</th></tr></thead>
+                        <tbody id="admDocsBody"><tr><td colspan="7" class="text-center py-5 text-muted">Loading metadata...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/admin-documents.js}"></script>
+</body>
+</html>

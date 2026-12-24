@@ -1,0 +1,84 @@
+# ==============================================================================
+# SmartVault Docker Compose Configuration (MySQL 8.4 LTS + Spring Boot App)
+# Usage:
+#   1. Copy .env.example to .env and fill in strong unique values.
+#   2. Run: docker compose up --build -d
+# ==============================================================================
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: smartvault-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-smartvault}
+      MYSQL_USER: ${DB_USERNAME:-smartvault_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set in .env}
+      TZ: UTC
+    volumes:
+      - smartvault_mysql_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - smartvault-net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartvault-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-smartvault}
+      DB_USERNAME: ${DB_USERNAME:-smartvault_user}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      SMARTVAULT_MASTER_KEY: ${SMARTVAULT_MASTER_KEY:?SMARTVAULT_MASTER_KEY must be set in .env}
+      SMARTVAULT_MASTER_KEY_VERSION: ${SMARTVAULT_MASTER_KEY_VERSION:-v1}
+      SMARTVAULT_PREVIOUS_MASTER_KEYS: ${SMARTVAULT_PREVIOUS_MASTER_KEYS:-}
+      SMARTVAULT_STORAGE_ROOT: /app/storage
+      SMARTVAULT_MAX_FILE_SIZE_BYTES: ${SMARTVAULT_MAX_FILE_SIZE_BYTES:-26214400}
+      SMARTVAULT_DEFAULT_QUOTA_BYTES: ${SMARTVAULT_DEFAULT_QUOTA_BYTES:-524288000}
+      SMARTVAULT_ADMIN_EMAIL: ${SMARTVAULT_ADMIN_EMAIL:-}
+      SMARTVAULT_ADMIN_NAME: ${SMARTVAULT_ADMIN_NAME:-System Administrator}
+      SMARTVAULT_ADMIN_PASSWORD: ${SMARTVAULT_ADMIN_PASSWORD:-}
+      SMARTVAULT_LOGIN_MAX_ATTEMPTS: ${SMARTVAULT_LOGIN_MAX_ATTEMPTS:-5}
+      SMARTVAULT_LOGIN_LOCKOUT_MINUTES: ${SMARTVAULT_LOGIN_LOCKOUT_MINUTES:-15}
+      SMARTVAULT_OPENAPI_ENABLED: ${SMARTVAULT_OPENAPI_ENABLED:-false}
+    volumes:
+      - smartvault_encrypted_storage:/app/storage
+      - smartvault_logs:/app/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    networks:
+      - smartvault-net
+
+volumes:
+  smartvault_mysql_data:
+  smartvault_encrypted_storage:
+  smartvault_logs:
+
+networks:
+  smartvault-net:
+    driver: bridge

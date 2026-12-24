@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Settings</h1>
+                    <p class="sv-page-subtitle">Manage your profile, preferences, and account password.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="sv-card">
+                        <div class="sv-card-header"><h2 class="sv-card-title">Profile &amp; Preferences</h2></div>
+                        <div class="sv-card-body">
+                            <form id="profileForm">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-medium">Email address</label>
+                                    <input type="email" id="profEmail" class="form-control" disabled/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-medium">Full name</label>
+                                    <input type="text" id="profName" class="form-control" maxlength="120" required/>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-medium">Theme</label>
+                                        <select id="profTheme" class="form-select">
+                                            <option value="light">Light</option>
+                                            <option value="dark">Dark</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-medium">Default View</label>
+                                        <select id="profView" class="form-select">
+                                            <option value="list">List</option>
+                                            <option value="grid">Grid</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-medium">Items / Page</label>
+                                        <input type="number" id="profItems" class="form-control" min="5" max="100" value="20"/>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-medium">Timezone</label>
+                                    <input type="text" id="profTimezone" class="form-control" placeholder="UTC"/>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Preferences</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="sv-card">
+                        <div class="sv-card-header"><h2 class="sv-card-title">Change Password</h2></div>
+                        <div class="sv-card-body">
+                            <form id="passwordForm">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-medium">Current Password</label>
+                                    <input type="password" id="pwCurrent" class="form-control" required/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-medium">New Password</label>
+                                    <input type="password" id="pwNew" class="form-control" required placeholder="Min 8 chars, upper/lower/digit/symbol"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-medium">Confirm New Password</label>
+                                    <input type="password" id="pwConfirm" class="form-control" required/>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/settings.js}"></script>
+</body>
+</html>

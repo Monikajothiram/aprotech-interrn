@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>SmartVault – Secure Document Management &amp; Access Control</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}"/>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/smartvault.css}"/>
+</head>
+<body style="background:#FFFFFF">
+<nav class="navbar navbar-expand-lg border-bottom py-3 bg-white sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="SmartVault" width="32" height="32"/>
+            <span>SmartVault</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a th:href="@{/login}" class="btn btn-outline-secondary btn-sm px-3">Sign In</a>
+            <a th:href="@{/register}" class="btn btn-primary btn-sm px-3">Create Account</a>
+        </div>
+    </div>
+</nav>
+
+<section class="py-5" style="background:var(--sv-bg)">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="sv-pill primary mb-3">
+                    <i data-lucide="shield-check" style="width:14px;height:14px"></i>
+                    AES-256-GCM Encrypted at Rest
+                </span>
+                <h1 class="fw-bold mb-3" style="font-size:2.4rem;letter-spacing:-0.03em;color:#0F172A">
+                    Secure Document Management &amp; Granular Access Control
+                </h1>
+                <p class="lead text-muted mb-4" style="font-size:1.05rem;max-width:580px">
+                    Store, organize, share, and audit sensitive documents with authenticated envelope encryption,
+                    SHA-256 integrity verification, full version history, and strict role-based security.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/register}" class="btn btn-primary btn-lg px-4">Get Started Free</a>
+                    <a th:href="@{/login}" class="btn btn-outline-secondary btn-lg px-4">Sign In to Vault</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="sv-card p-4" style="background:#0F172A;color:#FFFFFF;border:none">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i data-lucide="lock" style="width:18px;height:18px;color:#60A5FA"></i>
+                        <span class="fw-semibold">Zero-Plaintext Disk Storage</span>
+                    </div>
+                    <div class="p-3 rounded mb-3" style="background:rgba(255,255,255,0.06);font-family:monospace;font-size:12px;color:#CBD5E1">
+                        <div>CIPHER: AES/GCM/NoPadding (256-bit DEK)</div>
+                        <div>TAG: 128-bit Authenticated + AAD Bound</div>
+                        <div>NONCE: Unique 96-bit CSPRNG per version</div>
+                        <div>DIGEST: SHA-256 Verified on Decrypt</div>
+                        <div>AUTH: BCrypt + Session + CSRF Protection</div>
+                    </div>
+                    <p class="small mb-0" style="color:#94A3B8">
+                        Every uploaded file version is encrypted with its own wrapped data encryption key
+                        before touching persistent storage. Server-side encryption at rest with strict RBAC.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="sv-card p-4 h-100">
+                    <div class="sv-stat-icon primary mb-3"><i data-lucide="key-round"></i></div>
+                    <h5 class="fw-semibold">Envelope Encryption</h5>
+                    <p class="text-muted small mb-0">Unique 256-bit DEK per version, wrapped with an environment-managed master key using AES-256-GCM and AAD binding.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sv-card p-4 h-100">
+                    <div class="sv-stat-icon success mb-3"><i data-lucide="share-2"></i></div>
+                    <h5 class="fw-semibold">Controlled Sharing</h5>
+                    <p class="text-muted small mb-0">Share with view-only or download permissions, optional expiration dates, instant revocation, and no unauthorized resharing.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sv-card p-4 h-100">
+                    <div class="sv-stat-icon info mb-3"><i data-lucide="history"></i></div>
+                    <h5 class="fw-semibold">Version History &amp; Audits</h5>
+                    <p class="text-muted small mb-0">Restore older versions non-destructively, recover soft-deleted files from Recycle Bin, and export PDFBox audit reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="border-top py-4 bg-white">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+        <span>SmartVault – Secure Document Management &amp; Access Control Platform</span>
+        <span>Built with Java 21, Spring Boot 3.5, Spring Security &amp; MySQL</span>
+    </div>
+</footer>
+
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/vendor/lucide/lucide.min.js}"></script>
+<script th:src="@{/js/core.js}"></script>
+</body>
+</html>

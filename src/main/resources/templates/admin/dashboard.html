@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Admin Dashboard</h1>
+                    <p class="sv-page-subtitle">System-wide health, storage utilization, and security monitoring. Private document contents remain inaccessible to admins.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/admin/users}" class="btn btn-outline-secondary btn-sm">Manage Users</a>
+                    <a th:href="@{/admin/reports}" class="btn btn-primary btn-sm">Export Reports</a>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Registered Users</div>
+                            <div class="sv-stat-value" id="admTotalUsers">–</div>
+                            <div class="sv-stat-meta"><span id="admActiveUsers">0</span> active &bull; <span id="admDisabledUsers">0</span> disabled</div>
+                        </div>
+                        <div class="sv-stat-icon primary"><i data-lucide="users"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Total Documents</div>
+                            <div class="sv-stat-value" id="admTotalDocs">–</div>
+                            <div class="sv-stat-meta"><span id="admDeletedDocs">0</span> in recycle bin</div>
+                        </div>
+                        <div class="sv-stat-icon info"><i data-lucide="files"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Storage Consumed</div>
+                            <div class="sv-stat-value" id="admStorageUsed">–</div>
+                            <div class="sv-stat-meta">of <span id="admStorageQuota">–</span> assigned</div>
+                        </div>
+                        <div class="sv-stat-icon success"><i data-lucide="hard-drive"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Failed Logins (24h)</div>
+                            <div class="sv-stat-value" id="admFailed24">–</div>
+                            <div class="sv-stat-meta"><span id="admFailed7d">0</span> (7d) &bull; <span id="admUnauth7d">0</span> unauth</div>
+                        </div>
+                        <div class="sv-stat-icon danger"><i data-lucide="shield-alert"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-lg-6">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header"><h2 class="sv-card-title">Daily Upload Trends (7 Days)</h2></div>
+                        <div class="sv-card-body"><div class="sv-chart-wrap"><canvas id="admUploadsChart"></canvas></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header"><h2 class="sv-card-title">Failed Login Attempts (7 Days)</h2></div>
+                        <div class="sv-card-body"><div class="sv-chart-wrap"><canvas id="admFailedChart"></canvas></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-5">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header"><h2 class="sv-card-title">User Storage Distribution</h2></div>
+                        <div class="sv-card-body"><div class="sv-chart-wrap"><canvas id="admUserStorageChart"></canvas></div></div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header">
+                            <h2 class="sv-card-title">Recent Security Events</h2>
+                            <a th:href="@{/admin/audit-logs}" class="small text-decoration-none fw-medium">View all logs</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table sv-table">
+                                <thead><tr><th>Time</th><th>Account</th><th>Event</th><th>Result</th></tr></thead>
+                                <tbody id="admSecurityEventsBody">
+                                <tr><td colspan="4" class="text-center py-4 text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/vendor/chartjs/chart.umd.min.js}"></script>
+<script th:src="@{/js/admin-dashboard.js}"></script>
+</body>
+</html>

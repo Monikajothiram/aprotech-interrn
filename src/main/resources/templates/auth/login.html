@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sign In – SmartVault</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}"/>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/smartvault.css}"/>
+</head>
+<body>
+<div class="sv-auth-wrapper">
+    <div class="sv-auth-brand-panel">
+        <a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+            <img th:src="@{/images/logo.svg}" alt="SmartVault" width="38" height="38"/>
+            <div>
+                <div class="fw-bold fs-5">SmartVault</div>
+                <div class="small" style="color:#94A3B8">Secure Document Vault</div>
+            </div>
+        </a>
+        <div>
+            <h2 class="fw-bold mb-3" style="letter-spacing:-0.02em">Protect every document with verified cryptography.</h2>
+            <p style="color:#CBD5E1;max-width:440px">
+                Every upload is validated, hashed with SHA-256, and encrypted with AES-256-GCM before storage.
+                Fine-grained sharing and append-only audit logs keep access accountable.
+            </p>
+            <div class="d-flex flex-column gap-2 mt-4 small" style="color:#94A3B8">
+                <div class="d-flex align-items-center gap-2"><i data-lucide="shield-check" style="width:16px;height:16px;color:#10B981"></i>AES-256-GCM Envelope Encryption</div>
+                <div class="d-flex align-items-center gap-2"><i data-lucide="lock" style="width:16px;height:16px;color:#60A5FA"></i>BCrypt Password Hashing &amp; Brute-Force Lockout</div>
+                <div class="d-flex align-items-center gap-2"><i data-lucide="scroll-text" style="width:16px;height:16px;color:#F59E0B"></i>Comprehensive Security Audit Logging</div>
+            </div>
+        </div>
+        <div class="small" style="color:#64748B">Server-side encryption at rest &bull; Role-based access control</div>
+    </div>
+
+    <div class="sv-auth-form-panel">
+        <div class="sv-auth-card">
+            <div class="mb-4">
+                <div class="d-lg-none d-flex align-items-center gap-2 mb-3">
+                    <img th:src="@{/images/logo.svg}" alt="SmartVault" width="32" height="32"/>
+                    <span class="fw-bold fs-5">SmartVault</span>
+                </div>
+                <h3 class="fw-bold mb-1">Sign in to your vault</h3>
+                <p class="text-muted small mb-0">Enter your credentials to access your encrypted documents.</p>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success py-2 small" th:text="${successMessage}"></div>
+            <div th:if="${param.error}" class="alert alert-danger py-2 small">
+                Invalid email or password, or your account is temporarily locked. Please try again.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success py-2 small">
+                You have been securely signed out.
+            </div>
+            <div th:if="${param.expired}" class="alert alert-warning py-2 small">
+                Your session has expired. Please sign in again.
+            </div>
+            <div th:if="${param.disabled}" class="alert alert-danger py-2 small">
+                Your account has been deactivated by an administrator.
+            </div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="username" class="form-label fw-medium small">Email address</label>
+                    <input type="email" id="username" name="username" class="form-control"
+                           placeholder="you@company.com" required autofocus autocomplete="username"/>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label fw-medium small">Password</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="Enter your password" required autocomplete="current-password"/>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Sign In</button>
+            </form>
+
+            <div class="text-center mt-4 small text-muted">
+                Don't have an account?
+                <a th:href="@{/register}" class="text-decoration-none fw-medium">Create an account</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/vendor/lucide/lucide.min.js}"></script>
+<script th:src="@{/js/core.js}"></script>
+</body>
+</html>

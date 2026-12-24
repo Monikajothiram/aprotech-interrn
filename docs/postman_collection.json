@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "SmartVault API Collection",
+    "description": "REST API collection for SmartVault – Secure Document Management & Access Control Platform. Authenticate via /login first to establish SMARTVAULTSESSION cookie and include the X-CSRF-TOKEN header on mutating requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "documentUuid", "value": "" },
+    { "key": "folderUuid", "value": "" },
+    { "key": "permissionUuid", "value": "" },
+    { "key": "userUuid", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Users & Profile",
+      "item": [
+        { "name": "Get Current User", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/me" } },
+        { "name": "Update Profile & Preferences", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "raw", "raw": "{\"fullName\":\"Updated Name\",\"theme\":\"light\",\"timezone\":\"UTC\",\"defaultView\":\"list\",\"itemsPerPage\":20}" }, "url": "{{baseUrl}}/api/users/me" } },
+        { "name": "Change Password", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "raw", "raw": "{\"currentPassword\":\"OldPass@123\",\"newPassword\":\"NewPass@456\",\"confirmPassword\":\"NewPass@456\"}" }, "url": "{{baseUrl}}/api/users/me/password" } },
+        { "name": "Lookup User by Exact Email", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/lookup?email=colleague@example.com" } }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        { "name": "List & Search Documents", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents?page=0&size=20&sortBy=createdAt&sortDir=desc" } },
+        { "name": "Upload Encrypted Document", "request": { "method": "POST", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "" }, { "key": "title", "type": "text", "value": "Sample Document" }] }, "url": "{{baseUrl}}/api/documents" } },
+        { "name": "Download Document", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents/{{documentUuid}}/download" } },
+        { "name": "Preview Document", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents/{{documentUuid}}/preview" } },
+        { "name": "Rename Document", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "raw", "raw": "{\"title\":\"Renamed Title\"}" }, "url": "{{baseUrl}}/api/documents/{{documentUuid}}/rename" } },
+        { "name": "Toggle Favorite", "request": { "method": "PUT", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/documents/{{documentUuid}}/favorite" } },
+        { "name": "Soft Delete Document", "request": { "method": "DELETE", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/documents/{{documentUuid}}" } },
+        { "name": "List Version History", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents/{{documentUuid}}/versions" } },
+        { "name": "Upload New Version", "request": { "method": "POST", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "" }, { "key": "changeDescription", "type": "text", "value": "Updated figures" }] }, "url": "{{baseUrl}}/api/documents/{{documentUuid}}/versions" } },
+        { "name": "Restore Version v1", "request": { "method": "POST", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/documents/{{documentUuid}}/versions/1/restore" } }
+      ]
+    },
+    {
+      "name": "Folders",
+      "item": [
+        { "name": "List Folders", "request": { "method": "GET", "url": "{{baseUrl}}/api/folders?all=true" } },
+        { "name": "Create Folder", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "raw", "raw": "{\"name\":\"Contracts\"}" }, "url": "{{baseUrl}}/api/folders" } },
+        { "name": "Soft Delete Folder", "request": { "method": "DELETE", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/folders/{{folderUuid}}" } }
+      ]
+    },
+    {
+      "name": "Sharing & Permissions",
+      "item": [
+        { "name": "Shared With Me", "request": { "method": "GET", "url": "{{baseUrl}}/api/shares/with-me" } },
+        { "name": "Shared By Me", "request": { "method": "GET", "url": "{{baseUrl}}/api/shares/by-me" } },
+        { "name": "Share Document", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "raw", "raw": "{\"recipientEmail\":\"bob@example.com\",\"permissionType\":\"VIEW\",\"expiresAt\":null}" }, "url": "{{baseUrl}}/api/shares/document/{{documentUuid}}" } },
+        { "name": "Revoke Share", "request": { "method": "DELETE", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/shares/{{permissionUuid}}" } }
+      ]
+    },
+    {
+      "name": "Recycle Bin",
+      "item": [
+        { "name": "List Recycle Bin", "request": { "method": "GET", "url": "{{baseUrl}}/api/recycle-bin" } },
+        { "name": "Restore Document", "request": { "method": "POST", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/recycle-bin/documents/{{documentUuid}}/restore" } },
+        { "name": "Permanent Delete Document", "request": { "method": "DELETE", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/recycle-bin/documents/{{documentUuid}}" } },
+        { "name": "Empty Recycle Bin", "request": { "method": "DELETE", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/recycle-bin/empty" } }
+      ]
+    },
+    {
+      "name": "Dashboard, Notifications & Reports",
+      "item": [
+        { "name": "User Dashboard Analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard" } },
+        { "name": "List Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/api/notifications" } },
+        { "name": "Mark All Notifications Read", "request": { "method": "PUT", "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "url": "{{baseUrl}}/api/notifications/read-all" } },
+        { "name": "Personal Activity Logs", "request": { "method": "GET", "url": "{{baseUrl}}/api/audit-logs/me" } },
+        { "name": "PDF - Document Inventory", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/user/inventory" } },
+        { "name": "PDF - Storage Usage", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/user/storage" } },
+        { "name": "PDF - Activity History", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/user/activity" } }
+      ]
+    },
+    {
+      "name": "Administration (ROLE_ADMIN)",
+      "item": [
+        { "name": "Admin Dashboard Analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/dashboard" } },
+        { "name": "List Users", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" } },
+        { "name": "Update User Status", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "raw", "raw": "{\"active\":false}" }, "url": "{{baseUrl}}/api/admin/users/{{userUuid}}/status" } },
+        { "name": "Update User Quota (1 GB)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }], "body": { "mode": "raw", "raw": "{\"quotaBytes\":1073741824}" }, "url": "{{baseUrl}}/api/admin/users/{{userUuid}}/quota" } },
+        { "name": "List Document Metadata", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/documents/metadata" } },
+        { "name": "Search System Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/audit-logs" } },
+        { "name": "PDF - Admin Users", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/admin/users" } },
+        { "name": "PDF - Admin Storage", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/admin/storage" } },
+        { "name": "PDF - Admin Security", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/admin/security" } },
+        { "name": "PDF - Admin Audit Summary", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/admin/audit" } }
+      ]
+    }
+  ]
+}

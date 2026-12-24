@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Activity Logs</h1>
+                    <p class="sv-page-subtitle">Personal security and document activity history. Records are append-only.</p>
+                </div>
+                <a th:href="@{/api/reports/user/activity}" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+                    <i data-lucide="file-down" style="width:15px;height:15px"></i>Export PDF
+                </a>
+            </div>
+            <div class="sv-card">
+                <div class="table-responsive">
+                    <table class="table sv-table">
+                        <thead><tr><th>Timestamp</th><th>Action</th><th>Result</th><th>Description</th><th>IP Address</th></tr></thead>
+                        <tbody id="activityBody"><tr><td colspan="5" class="text-center py-5 text-muted">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top small">
+                    <span id="actPageInfo" class="text-muted"></span>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary" id="actPrev">Previous</button>
+                        <button class="btn btn-outline-secondary" id="actNext">Next</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/activity.js}"></script>
+</body>
+</html>

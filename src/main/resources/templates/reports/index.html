@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Reports &amp; Analytics</h1>
+                    <p class="sv-page-subtitle">Export branded SmartVault PDF reports generated with Apache PDFBox.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="sv-card p-4 h-100 d-flex flex-column">
+                        <div class="sv-stat-icon primary mb-3"><i data-lucide="file-spreadsheet"></i></div>
+                        <h5 class="fw-semibold">Document Inventory</h5>
+                        <p class="text-muted small flex-grow-1">Complete list of your active encrypted documents, categories, versions, folders, and sizes.</p>
+                        <a th:href="@{/api/reports/user/inventory}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-2">
+                            <i data-lucide="download" style="width:15px;height:15px"></i>Download PDF
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="sv-card p-4 h-100 d-flex flex-column">
+                        <div class="sv-stat-icon success mb-3"><i data-lucide="pie-chart"></i></div>
+                        <h5 class="fw-semibold">Storage Usage</h5>
+                        <p class="text-muted small flex-grow-1">Quota utilization breakdown by document category, including version history consumption.</p>
+                        <a th:href="@{/api/reports/user/storage}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-2">
+                            <i data-lucide="download" style="width:15px;height:15px"></i>Download PDF
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="sv-card p-4 h-100 d-flex flex-column">
+                        <div class="sv-stat-icon info mb-3"><i data-lucide="shield-check"></i></div>
+                        <h5 class="fw-semibold">Activity History</h5>
+                        <p class="text-muted small flex-grow-1">Audit trail of your recent logins, uploads, downloads, shares, and document changes.</p>
+                        <a th:href="@{/api/reports/user/activity}" class="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-2">
+                            <i data-lucide="download" style="width:15px;height:15px"></i>Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

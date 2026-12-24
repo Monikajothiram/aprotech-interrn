@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${appTheme != null ? appTheme : 'light'}">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="sv-app">
+    <div th:replace="~{fragments/layout :: sidebar(${activeNav})}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+    <div class="sv-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="sv-content">
+            <div class="sv-page-header">
+                <div>
+                    <h1 class="sv-page-title">Dashboard</h1>
+                    <p class="sv-page-subtitle">Real-time overview of your encrypted vault, storage quota, and activity.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2"
+                            data-bs-toggle="modal" data-bs-target="#dashFolderModal">
+                        <i data-lucide="folder-plus" style="width:16px;height:16px"></i>New Folder
+                    </button>
+                    <button type="button" class="btn btn-primary d-flex align-items-center gap-2"
+                            data-bs-toggle="modal" data-bs-target="#dashUploadModal">
+                        <i data-lucide="upload" style="width:16px;height:16px"></i>Quick Upload
+                    </button>
+                </div>
+            </div>
+
+            <!-- Storage Progress Card -->
+            <div class="sv-card p-3 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i data-lucide="hard-drive" style="width:16px;height:16px;color:var(--sv-primary)"></i>
+                        <span class="fw-semibold small">Storage Utilization</span>
+                    </div>
+                    <span class="small text-muted" id="dashStorageSummary">Loading...</span>
+                </div>
+                <div class="progress" style="height:8px">
+                    <div id="dashStorageBar" class="progress-bar bg-primary" role="progressbar" style="width:0%"></div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Total Documents</div>
+                            <div class="sv-stat-value" id="statTotalDocs">–</div>
+                            <div class="sv-stat-meta"><span id="statRecentUploads">0</span> uploaded in last 7 days</div>
+                        </div>
+                        <div class="sv-stat-icon primary"><i data-lucide="file-text"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Total Folders</div>
+                            <div class="sv-stat-value" id="statTotalFolders">–</div>
+                            <div class="sv-stat-meta"><span id="statFavorites">0</span> favorites &bull; <span id="statRecycle">0</span> in bin</div>
+                        </div>
+                        <div class="sv-stat-icon info"><i data-lucide="folder"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Shared Documents</div>
+                            <div class="sv-stat-value" id="statShared">–</div>
+                            <div class="sv-stat-meta"><span id="statSharedByMe">0</span> by me &bull; <span id="statSharedWithMe">0</span> with me</div>
+                        </div>
+                        <div class="sv-stat-icon success"><i data-lucide="share-2"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="sv-stat-card">
+                        <div>
+                            <div class="sv-stat-label">Remaining Storage</div>
+                            <div class="sv-stat-value" id="statRemaining">–</div>
+                            <div class="sv-stat-meta"><span id="statDownloads">0</span> downloads recorded</div>
+                        </div>
+                        <div class="sv-stat-icon warning"><i data-lucide="shield-check"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-lg-4">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header"><h2 class="sv-card-title">Storage Usage</h2></div>
+                        <div class="sv-card-body">
+                            <div class="sv-chart-wrap"><canvas id="chartStorageDoughnut"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header"><h2 class="sv-card-title">Category Distribution</h2></div>
+                        <div class="sv-card-body">
+                            <div class="sv-chart-wrap"><canvas id="chartCategories"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header"><h2 class="sv-card-title">Weekly Upload Activity</h2></div>
+                        <div class="sv-card-body">
+                            <div class="sv-chart-wrap"><canvas id="chartWeeklyUploads"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Documents & Recent Activity -->
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header">
+                            <h2 class="sv-card-title">Recent Documents</h2>
+                            <a th:href="@{/documents}" class="small text-decoration-none fw-medium">View all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table sv-table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th>Category</th>
+                                    <th>Size</th>
+                                    <th>Uploaded</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody id="dashRecentDocsBody">
+                                <tr><td colspan="5" class="text-center py-4 text-muted">Loading documents...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="sv-card h-100">
+                        <div class="sv-card-header">
+                            <h2 class="sv-card-title">Recent Activity</h2>
+                            <a th:href="@{/activity}" class="small text-decoration-none fw-medium">View logs</a>
+                        </div>
+                        <div class="sv-card-body p-0">
+                            <div id="dashActivityList" class="list-group list-group-flush">
+                                <div class="text-center py-4 text-muted small">Loading activity...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Quick Upload Modal -->
+<div class="modal fade" id="dashUploadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold">Quick Upload</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="dashUploadForm">
+                <div class="modal-body">
+                    <div id="dashDropzone" class="sv-dropzone mb-3">
+                        <i data-lucide="cloud-upload" style="width:32px;height:32px;color:var(--sv-primary)" class="mb-2"></i>
+                        <div class="fw-medium small">Drag &amp; drop files here or click to browse</div>
+                        <div class="text-muted" style="font-size:11.5px"
+                             th:text="'Allowed: PDF, DOCX, XLSX, PPTX, TXT, CSV, PNG, JPG (max ' + ${maxFileSizeFormatted} + ')'">Allowed formats</div>
+                        <input type="file" id="dashFileInput" class="d-none" multiple
+                               accept=".pdf,.docx,.xlsx,.pptx,.txt,.csv,.png,.jpg,.jpeg"/>
+                    </div>
+                    <div id="dashSelectedFiles" class="small text-muted mb-3"></div>
+                    <div id="dashUploadProgressWrap" class="d-none">
+                        <div class="progress" style="height:8px">
+                            <div id="dashUploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div>
+                        </div>
+                        <div class="small text-muted mt-1" id="dashUploadProgressText">Encrypting &amp; uploading...</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="dashUploadBtn">Upload &amp; Encrypt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Create Folder Modal -->
+<div class="modal fade" id="dashFolderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold">Create Folder</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="dashFolderForm">
+                <div class="modal-body">
+                    <label for="dashFolderName" class="form-label small fw-medium">Folder Name</label>
+                    <input type="text" id="dashFolderName" class="form-control" maxlength="150"
+                           placeholder="e.g., Financial Reports" required/>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Folder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: commonModals}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/vendor/chartjs/chart.umd.min.js}"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>
