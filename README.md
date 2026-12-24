@@ -22,7 +22,29 @@ SmartVault is a full-stack, security-focused document management platform built 
 - [Internship Presentation Outline & 5-Minute Demo Script](docs/presentation-and-demo.md)
 - [Postman API Collection](docs/postman_collection.json)
 
-## Quick Start (Option A: Docker Compose – Recommended)
+## Quick Start (Option A: One-Click Local Startup on Windows – Recommended for Demo)
+1. Ensure **Java 21+** (or Microsoft OpenJDK 25) and **MySQL 8.0 / 8.4** are installed and running.
+2. Copy `.env.example` to `.env` (`.env` is gitignored and never pushed to GitHub):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+3. Generate a 256-bit AES master encryption key (do **not** regenerate this later if you have encrypted documents you want to keep):
+   ```powershell
+   .\scripts\generate-master-key.ps1
+   ```
+4. Fill in `.env` with your MySQL credentials (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`), `SMARTVAULT_MASTER_KEY`, and initial admin bootstrap credentials (`SMARTVAULT_ADMIN_EMAIL`, `SMARTVAULT_ADMIN_PASSWORD` — minimum 12 characters).
+5. **Start SmartVault:** Double-click **`start-smartvault.bat`** in the project root.
+   - Automatically detects Java and sets `JAVA_HOME`.
+   - Loads environment variables securely from `.env` (no hardcoded secrets).
+   - Checks the `MySQL80` service, port connectivity, and database authentication.
+   - Builds `target\smartvault-1.0.0.jar` automatically if missing.
+   - Launches SmartVault independently in the background, waits for `/actuator/health`, and opens **http://localhost:8080** in your default browser.
+6. **Stop SmartVault:** Double-click **`stop-smartvault.bat`**.
+   - Safely stops only the SmartVault Java process without affecting MySQL or other applications.
+
+> **Important:** Back up your MySQL database, `smartvault-storage/` folder, and `SMARTVAULT_MASTER_KEY` securely. Losing the master key makes encrypted files permanently unreadable.
+
+## Quick Start (Option B: Docker Compose)
 1. Copy `.env.example` to `.env`:
    ```bash
    cp .env.example .env
@@ -37,7 +59,7 @@ SmartVault is a full-stack, security-focused document management platform built 
    ```
 5. Open **http://localhost:8080**
 
-## Quick Start (Option B: Local Manual Run)
+## Quick Start (Option C: Local Manual Run)
 1. Ensure **Java 21+** (or JDK 25) and **MySQL 8.0 / 8.4** are running.
 2. Create a database `smartvault` and a dedicated user matching your `.env` values.
 3. Export required environment variables (`DB_USERNAME`, `DB_PASSWORD`, `SMARTVAULT_MASTER_KEY`, `SMARTVAULT_ADMIN_EMAIL`, `SMARTVAULT_ADMIN_PASSWORD`).
